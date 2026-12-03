@@ -34,6 +34,10 @@ jobs:
         run: node scripts/configure.mjs
       - run: nsh check
       - run: nsh package --target web --out site
+      - name: Package read-only demo
+        run: |
+          node scripts/configure.mjs
+          nsh package --target web --out site/demo
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -16,7 +16,8 @@ test("JAN check digits and exact yen amounts", () => {
 });
 
 test("search and compare stay within the selected area", () => {
-  const jan = "4900000000010";
+  const jan = "4900000000016";
+  assert.ok(demoSearch("", "").every((product) => validJan(product.jan)));
   assert.equal(demoSearch("化粧水", "横浜市")[0].jan, jan);
   assert.equal(demoSearch(jan, "横浜市")[0].lowest_yen, 698);
   assert.equal(demoSearch(jan, "川崎市")[0].lowest_yen, 748);

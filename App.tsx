@@ -39,7 +39,8 @@ function App() {
 
   async function loadPreferences() {
     try {
-      const [district, items] = await Promise.all([Storage.getItem("area"), Storage.getItem("saved")]);
+      const suffix = demo ? "-demo" : "";
+      const [district, items] = await Promise.all([Storage.getItem("area" + suffix), Storage.getItem("saved" + suffix)]);
       if (district !== null && district !== undefined) area.set(district);
       const parsed: unknown = JSON.parse(items || "[]");
       if (Array.isArray(parsed)) saved.set(parsed.filter((jan): jan is string => typeof jan === "string" && validJan(jan)).slice(0, 40));
@@ -73,7 +74,7 @@ function App() {
     saved.set(next);
     preferenceMessage.set("");
     try {
-      await Storage.setItem("saved", JSON.stringify(next));
+      await Storage.setItem(demo ? "saved-demo" : "saved", JSON.stringify(next));
     } catch {
       preferenceMessage.set("当前收藏无法保存到此设备。");
     }
@@ -82,7 +83,7 @@ function App() {
   function chooseArea(value: string) {
     area.set(value);
     screen.set(active());
-    Storage.setItem("area", value).catch(() => preferenceMessage.set("地区设置无法保存到此设备。"));
+    Storage.setItem(demo ? "area-demo" : "area", value).catch(() => preferenceMessage.set("地区设置无法保存到此设备。"));
   }
 
   return (
