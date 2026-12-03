@@ -4,7 +4,7 @@ import { quotesFor, search } from "./api.ts";
 import { categories, yenLabel, type Product, type Quote } from "./model.ts";
 import { Action, body, card, CategoryMark, color, Field, Panel, row, small, title } from "./ui.tsx";
 
-type Result<T> = { status: "loading" | "error" } | { status: "ready"; items: T[] };
+type Result<T> = { status: "loading" } | { status: "error" } | { status: "ready"; items: T[] };
 
 export function Browse(props: {
   saved: Accessor<string[]>; area: Accessor<string>; favorites?: boolean; open: (product: Product) => void;
