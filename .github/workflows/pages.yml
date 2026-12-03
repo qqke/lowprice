@@ -64,3 +64,11 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - name: Verify published app and Supabase connection
+        env:
+          LOWPRICE_TEST_TOOLS: ${{ runner.temp }}/lowprice-tools
+          LOWPRICE_TEST_URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          npm install --prefix "$LOWPRICE_TEST_TOOLS" --no-save playwright@1.58.2
+          node tests/web-smoke.mjs
