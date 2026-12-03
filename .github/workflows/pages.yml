@@ -43,6 +43,15 @@ jobs:
           cp -a .nsh/pages-demo/Lowprice/. site/demo/
           test -s site/index.html
           test -s site/demo/index.html
+      - name: Test mobile app flows
+        env:
+          LOWPRICE_TEST_TOOLS: ${{ runner.temp }}/lowprice-tools
+          LOWPRICE_TEST_URL: http://127.0.0.1:4173
+        run: |
+          npm install --prefix "$LOWPRICE_TEST_TOOLS" --no-save playwright@1.58.2
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory site &
+          trap 'kill $!' EXIT
+          node tests/web-smoke.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
