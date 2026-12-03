@@ -1,5 +1,4 @@
-import { signal, Text, View, type Accessor } from "nsh";
-import { Storage } from "nsh/storage";
+import { signal, Storage, Text, View, type Accessor } from "nsh";
 import { demo, recordPrice, search, signIn } from "./api.ts";
 import { categories, parseYen, validJan, yenLabel, type Category, type Product, type Store } from "./model.ts";
 import { Action, body, card, color, Field, Panel, row, small, title } from "./ui.tsx";
@@ -49,7 +48,6 @@ export function Record(props: {
       if (!email().trim() || !password()) throw new Error("请输入邮箱和密码。");
       const result = await signIn(email().trim(), password());
       password.set("");
-      if (result.user.app_metadata.lowprice_admin !== true) throw new Error("当前账号没有录价权限。");
       session.set({ token: result.access_token, expires: Date.now() + result.expires_in * 1000 });
     });
   }

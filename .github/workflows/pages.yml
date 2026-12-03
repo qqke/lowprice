@@ -30,8 +30,7 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Set Supabase configuration
         env:
-          LOWPRICE_SUPABASE_URL: ${{ vars.LOWPRICE_SUPABASE_URL }}
-          LOWPRICE_SUPABASE_KEY: ${{ vars.LOWPRICE_SUPABASE_KEY }}
+          LOWPRICE_SUPABASE_URL: ${{ vars.LOWPRICE_SUPABASE_URL || 'https://glviocheljvkqqegwant.supabase.co' }}
         run: node scripts/configure.mjs
       - run: nsh check
       - run: nsh package --target web --out site

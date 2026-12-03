@@ -1,1 +1,1 @@
-export const supabase = { url: "", key: "" };
+export const supabase = { url: "" };

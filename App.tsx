@@ -1,6 +1,5 @@
-import { mount, Scroll, signal, Text, View } from "nsh";
+import { mount, Scroll, signal, Storage, Text, View } from "nsh";
 import { Button } from "nsh/base";
-import { Storage } from "nsh/storage";
 import { demo, listStores } from "./src/api.ts";
 import { Browse, Details } from "./src/browse.tsx";
 import { Record } from "./src/record.tsx";

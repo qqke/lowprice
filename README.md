@@ -12,11 +12,11 @@ node --test tests/*.test.mjs
 nsh check
 ```
 
-默认使用明确标记的演示数据。接入实际项目时，将 `LOWPRICE_SUPABASE_URL` 和 `LOWPRICE_SUPABASE_KEY`（公开的 `sb_publishable_...`）设置到环境，再运行 `node scripts/configure.mjs`。两项都不设置时，脚本会还原演示配置。使用公开密钥，避免把服务端密钥放进浏览器构建。
+默认使用明确标记的演示数据。接入实际项目时，将 `LOWPRICE_SUPABASE_URL` 写入环境，再运行 `node scripts/configure.mjs`。不设置该变量时，脚本会还原演示配置。浏览器调用 Lowprice 专用 Edge Function，项目密钥保留在 Supabase。
 
 ## 数据库和管理员
 
-在新项目中执行 [supabase/schema.sql](supabase/schema.sql)。表名使用 `lowprice_` 前缀。公开端可以读取商品、门店和报价。管理员写入由 Supabase Auth 和数据库 RLS 共同控制。
+生产环境使用 Supabase 的 `bing` 项目。新环境需执行 [supabase/schema.sql](supabase/schema.sql)，并部署 `supabase/functions/lowprice-api/index.ts`。函数入口允许公开调用，由数据库对录价权限做校验。表名使用 `lowprice_` 前缀。管理员写入由 Supabase Auth 和数据库 RLS 共同控制。
 
 1. 在 Supabase Authentication 创建或邀请录价账号。
 2. 使用 SQL Editor，把下列语句中的 UUID 替换为该账号的 User UID。账号需要重新登录才能取得新权限。
@@ -34,7 +34,7 @@ nsh check
 
 ## GitHub Pages
 
-工作流 `.github/workflows/pages.yml` 在 `main` 推送后构建并发布。仓库 Pages Source 使用 GitHub Actions。在仓库 Actions Variables 中设置 `LOWPRICE_SUPABASE_URL` 和 `LOWPRICE_SUPABASE_KEY`，然后重新运行发布工作流。两项均空时发布演示版。
+工作流 `.github/workflows/pages.yml` 在 `main` 推送后构建并发布。仓库 Pages Source 使用 GitHub Actions。迁移到其他 Supabase 项目时，可在仓库 Actions Variables 中设置 `LOWPRICE_SUPABASE_URL`，然后重新运行发布工作流。
 
 ## 模块
 
