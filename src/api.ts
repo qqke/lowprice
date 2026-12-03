@@ -28,9 +28,13 @@ export function search(term: string, area: string, category = "", saved: string[
   });
 }
 
-export function listStores() {
-  if (demo) return Promise.resolve(stores);
-  return request<Store[]>("stores");
+export function listAreas() {
+  if (demo) return Promise.resolve([...new Set(stores.map((store) => store.area))]);
+  return request<string[]>("areas");
+}
+
+export function findStores(term: string, id: number | null = null) {
+  return request<Store[]>("store-search", { p_term: term, p_id: id });
 }
 
 export function quotesFor(jan: string, area: string) {

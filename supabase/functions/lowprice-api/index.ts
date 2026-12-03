@@ -8,6 +8,8 @@ const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 
 const routes = {
   stores: ["GET", "/rest/v1/lowprice_stores?select=store_id,store_name,area&order=area,store_name"],
+  areas: ["GET", "/rest/v1/rpc/lowprice_areas"],
+  "store-search": ["POST", "/rest/v1/rpc/lowprice_find_stores"],
   search: ["POST", "/rest/v1/rpc/lowprice_search"],
   quotes: ["POST", "/rest/v1/rpc/lowprice_quotes"],
   "sign-in": ["POST", "/auth/v1/token?grant_type=password"],

@@ -27,7 +27,7 @@ try {
 
   const [search, stores] = await Promise.all([
     page.waitForResponse((response) => response.url().endsWith("/functions/v1/lowprice-api/search") && response.request().method() === "POST"),
-    page.waitForResponse((response) => response.url().endsWith("/functions/v1/lowprice-api/stores") && response.request().method() === "GET"),
+    page.waitForResponse((response) => response.url().endsWith("/functions/v1/lowprice-api/areas") && response.request().method() === "GET"),
     page.goto(base + "/"),
   ]);
   assert.equal(search.status(), 200, "Production search API");

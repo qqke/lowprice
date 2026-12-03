@@ -82,11 +82,11 @@ export function Browse(props: {
               <CategoryMark category={item.category} />
               <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
                 <Text style={body}>{item.name}</Text>
-                <Text style={small}>{[item.size, item.store_count ? item.store_count + " 家门店" : "暂无报价"].filter(Boolean).join(" · ")}</Text>
+                <Text style={small}>{[item.size, item.store_count ? item.store_count + " 家门店" : "暂无到店报价"].filter(Boolean).join(" · ")}</Text>
               </View>
               <View style={{ alignItems: "flex-end", gap: 1, flexShrink: 0 }}>
                 <Text style={{ ...body, color: color.green, fontSize: 18 }}>{item.lowest_yen === null ? "—" : yenLabel(item.lowest_yen)}</Text>
-                {item.lowest_yen === null ? null : <Text style={{ ...small, fontSize: 11 }}>最低价</Text>}
+                {item.lowest_yen === null ? null : <Text style={{ ...small, fontSize: 11 }}>{item.store_count ? "到店最低价" : "线上参考"}</Text>}
               </View>
               <Text style={{ ...small, fontSize: 20 }}>›</Text>
             </Button>
@@ -132,16 +132,18 @@ export function Details(props: { product: Product; area: string; saved: boolean;
         if (data.status === "loading") return <Panel message="正在加载报价…" />;
         if (data.status === "error") return <Panel message="报价加载失败。"><Action label="重试" run={load} /></Panel>;
         if (data.items.length === 0) return <Panel message="当前地区还没有这件商品的报价。" />;
+        const lowestStore = data.items.find((quote) => quote.area !== "线上")?.yen;
         return data.items.map((quote) => (
           <View style={{ ...card, ...row, gap: 12, padding: 15,
-            backgroundColor: quote.yen === data.items[0]?.yen ? color.mint : color.paper }}>
+            backgroundColor: quote.area !== "线上" && quote.yen === lowestStore ? color.mint : color.paper }}>
             <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
               <Text style={body}>{quote.store_name}</Text>
               <Text style={small}>{quote.area + " · " + quote.observed_on + " 实地记录"}</Text>
             </View>
             <View style={{ alignItems: "flex-end", gap: 2, flexShrink: 0 }}>
               <Text style={{ ...title, color: color.green, fontSize: 21 }}>{yenLabel(quote.yen)}</Text>
-              {quote.yen === data.items[0]?.yen ? <Text style={{ ...small, fontSize: 11 }}>最低</Text> : null}
+              {quote.area === "线上" ? <Text style={{ ...small, fontSize: 11 }}>线上参考</Text> :
+                quote.yen === lowestStore ? <Text style={{ ...small, fontSize: 11 }}>到店最低</Text> : null}
             </View>
           </View>
         ));

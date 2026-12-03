@@ -1,11 +1,9 @@
-import { signal, Storage, Text, View, type Accessor } from "nsh";
-import { demo, recordPrice, search, signIn } from "./api.ts";
+import { signal, Storage, Text, View } from "nsh";
+import { demo, findStores, recordPrice, search, signIn } from "./api.ts";
 import { categories, parseYen, validJan, yenLabel, type Category, type Product, type Store } from "./model.ts";
 import { Action, body, card, color, Field, Panel, row, small, title } from "./ui.tsx";
 
-export function Record(props: {
-  stores: Accessor<Store[]>; storeState: Accessor<"loading" | "ready" | "error">; reloadStores: () => void;
-}) {
+export function Record() {
   const session = signal<{ token: string; expires: number } | null>(null);
   const email = signal("");
   const password = signal("");
@@ -14,7 +12,10 @@ export function Record(props: {
   const name = signal("");
   const size = signal("");
   const category = signal<Category>("daily");
-  const storeId = signal(0);
+  const selectedStore = signal<Store | null>(null);
+  const stores = signal<Store[]>([]);
+  const storeMessage = signal("");
+  let storeRequest = 0;
   const storeFilter = signal("");
   const choosingStore = signal(false);
   const yen = signal("");
@@ -24,9 +25,27 @@ export function Record(props: {
   const saved = signal(false);
 
   if (!demo) {
-    Storage.getItem("last-store").then((value) => {
-      if (!storeId()) storeId.set(Number(value) || 0);
+    Storage.getItem("last-store").then(async (value) => {
+      const id = Number(value);
+      if (Number.isSafeInteger(id) && id > 0) {
+        const [store] = await findStores("", id);
+        if (!selectedStore() && store) selectedStore.set(store);
+      }
     }).catch(() => {});
+  }
+
+  async function loadStores() {
+    const request = ++storeRequest;
+    stores.set([]);
+    storeMessage.set("正在搜索门店…");
+    try {
+      const rows = await findStores(storeFilter());
+      if (request !== storeRequest) return;
+      stores.set(rows);
+      storeMessage.set(rows.length ? "" : "没有找到门店，请更换名称或地区。");
+    } catch {
+      if (request === storeRequest) storeMessage.set("门店加载失败，请重试。");
+    }
   }
 
   async function submit(operation: () => Promise<void>) {
@@ -72,7 +91,7 @@ export function Record(props: {
       }
       const amount = parseYen(yen());
       const item = product();
-      const store = props.stores().find((entry) => entry.store_id === storeId());
+      const store = selectedStore();
       const barcode = jan().normalize("NFKC").trim();
       if (barcode !== checkedJan()) throw new Error("请先确认 JAN 条码。");
       if (!item && !name().trim()) throw new Error("请输入商品名称。");
@@ -112,7 +131,7 @@ export function Record(props: {
             <Action label={busy() ? "登录中…" : "登录"} primary disabled={busy()} run={login} />
           </View>
         );
-        const store = props.stores().find((entry) => entry.store_id === storeId());
+        const store = selectedStore();
         return (
           <View style={{ ...card, padding: 16, gap: 13 }}>
             <Field label="JAN 条码" value={jan()} change={(value) => { jan.set(value); checkedJan.set(""); }} numeric max={13} submit={checkJan} />
@@ -129,16 +148,17 @@ export function Record(props: {
                   </>
                 )}
                 <Text style={body}>实地门店</Text>
-                {props.storeState() === "error" ? <Panel message="门店加载失败。"><Action label="重试" run={props.reloadStores} /></Panel> : (
-                  <Action label={store?.store_name ?? "选择门店"} run={() => choosingStore.set(!choosingStore())} />
-                )}
+                <Action label={store?.store_name ?? "选择门店"} run={() => {
+                  choosingStore.set(!choosingStore());
+                  if (choosingStore()) void loadStores();
+                }} />
                 {choosingStore() ? (
                   <>
-                    <Field label="筛选门店或地区" value={storeFilter()} change={storeFilter.set} max={80} inline />
-                    {props.stores().filter((entry) => (entry.store_name + " " + entry.area).includes(storeFilter().trim())).slice(0, 8)
-                      .map((entry) => <Action label={entry.store_name} selected={storeId() === entry.store_id}
-                        run={() => { storeId.set(entry.store_id); choosingStore.set(false); }} />)}
-                    {props.storeState() === "ready" && props.stores().length === 0 ? <Text style={small}>请先在数据库中添加门店。</Text> : null}
+                    <Field label="门店名称或地区" value={storeFilter()} change={storeFilter.set} max={80} submit={loadStores} inline />
+                    <Action label="搜索门店" run={loadStores} />
+                    {stores().map((entry) => <Action label={entry.store_name + " · " + entry.area} selected={store?.store_id === entry.store_id}
+                      run={() => { selectedStore.set(entry); choosingStore.set(false); }} />)}
+                    {storeMessage() ? <Text style={small}>{storeMessage()}</Text> : null}
                   </>
                 ) : null}
                 <Field label="含税价（日元）" value={yen()} change={yen.set} numeric max={10} submit={save} />

@@ -1,10 +1,10 @@
 import { mount, Scroll, signal, Storage, Text, View } from "nsh";
 import { Button } from "nsh/base";
-import { demo, listStores } from "./src/api.ts";
+import { demo, listAreas } from "./src/api.ts";
 import { Browse, Details } from "./src/browse.tsx";
 import { Record } from "./src/record.tsx";
-import { validJan, type Product, type Store } from "./src/model.ts";
-import { Action, body, card, color, Panel, row, small, title } from "./src/ui.tsx";
+import { validJan, type Product } from "./src/model.ts";
+import { Action, body, card, color, Field, Panel, row, small, title } from "./src/ui.tsx";
 
 type Tab = "browse" | "saved" | "record";
 type Screen = Tab | "area" | "detail";
@@ -18,7 +18,8 @@ function App() {
   const screen = signal<Screen>("browse");
   const active = signal<Tab>("browse");
   const area = signal(demo ? "横浜市" : "");
-  const stores = signal<Store[]>([]);
+  const areas = signal<string[]>([]);
+  const areaFilter = signal("");
   const storeState = signal<"loading" | "ready" | "error">("loading");
   const selected = signal<Product | null>(null);
   const saved = signal<string[]>([]);
@@ -30,7 +31,7 @@ function App() {
   async function loadStores() {
     storeState.set("loading");
     try {
-      stores.set(await listStores());
+      areas.set(await listAreas());
       storeState.set("ready");
     } catch {
       storeState.set("error");
@@ -109,16 +110,18 @@ function App() {
                   const product = selected()!;
                   return <Details product={product} area={area()} saved={saved().includes(product.jan)} toggle={() => void toggleSaved(product.jan)} back={() => screen.set(active())} />;
                 }
-                case "record": return <Record stores={stores} storeState={storeState} reloadStores={loadStores} />;
+                case "record": return <Record />;
                 case "area": return (
                   <View style={{ gap: 12 }}>
                     <Text style={title}>选择地区</Text>
                     <Action label="全部地区" selected={!area()} run={() => chooseArea("")} />
+                    <Field label="搜索城市" placeholder="例如 横浜市" value={areaFilter()} change={areaFilter.set} inline max={50} />
                     {storeState() === "loading" ? <Panel message="正在加载地区…" /> : null}
                     {storeState() === "error" ? <Panel message="地区加载失败。"><Action label="重试" run={loadStores} /></Panel> : null}
-                    {[...new Set(stores().map((store) => store.area))].map((district) => (
+                    {areas().filter((district) => district.includes(areaFilter().normalize("NFKC").trim())).slice(0, 24).map((district) => (
                       <Action label={district} selected={area() === district} run={() => chooseArea(district)} />
                     ))}
+                    {areas().length > 24 && !areaFilter() ? <Text style={small}>输入城市名称查找更多地区。</Text> : null}
                   </View>
                 );
               }
