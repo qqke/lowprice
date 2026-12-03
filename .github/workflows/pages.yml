@@ -33,11 +33,16 @@ jobs:
           LOWPRICE_SUPABASE_URL: ${{ vars.LOWPRICE_SUPABASE_URL || 'https://glviocheljvkqqegwant.supabase.co' }}
         run: node scripts/configure.mjs
       - run: nsh check
-      - run: nsh package --target web --out site
-      - name: Package read-only demo
+      - name: Package live app and read-only demo
         run: |
+          nsh package --target web --out .nsh/pages-live
           node scripts/configure.mjs
-          nsh package --target web --out site/demo
+          nsh package --target web --out .nsh/pages-demo
+          mkdir -p site/demo
+          cp -a .nsh/pages-live/Lowprice/. site/
+          cp -a .nsh/pages-demo/Lowprice/. site/demo/
+          test -s site/index.html
+          test -s site/demo/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
