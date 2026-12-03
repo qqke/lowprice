@@ -1,0 +1,8 @@
+{
+  "name": "Lowprice",
+  "id": "jp.lowprice.app",
+  "version": "1.0.0",
+  "capabilities": {
+    "network": { "hosts": ["*.supabase.co"] }
+  }
+}

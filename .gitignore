@@ -1,0 +1,5 @@
+.nsh/
+.tools/
+site/
+src/settings.local.ts
+.env

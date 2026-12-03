@@ -1,2 +1,44 @@
-# lowprice
-Lowprice · a mobile-first Japanese drugstore price comparison app built with Native Shell and Supabase
+# Lowprice
+
+日本本地药妆店比价。用商品名或 JAN 条码搜索，按地区比较门店的含税价格。首页、报价详情、收藏和管理员录价分别显示。
+
+## 本地开发
+
+安装 [Native Shell 0.8.0](https://github.com/longbridge/nsh/releases/tag/v0.8.0) 和 Node.js 24。运行下列命令。
+
+```sh
+nsh run --target web
+node --test tests/*.test.mjs
+nsh check
+```
+
+默认使用明确标记的演示数据。接入实际项目时，将 `LOWPRICE_SUPABASE_URL` 和 `LOWPRICE_SUPABASE_KEY`（公开的 `sb_publishable_...`）设置到环境，再运行 `node scripts/configure.mjs`。两项都不设置时，脚本会还原演示配置。使用公开密钥，避免把服务端密钥放进浏览器构建。
+
+## 数据库和管理员
+
+在新项目中执行 [supabase/schema.sql](supabase/schema.sql)。表名使用 `lowprice_` 前缀。公开端可以读取商品、门店和报价。管理员写入由 Supabase Auth 和数据库 RLS 共同控制。
+
+1. 在 Supabase Authentication 创建或邀请录价账号。
+2. 使用 SQL Editor，把下列语句中的 UUID 替换为该账号的 User UID。账号需要重新登录才能取得新权限。
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+     || '{"lowprice_admin":true}'::jsonb
+   where id = '00000000-0000-0000-0000-000000000000';
+   ```
+
+3. 在 `public.lowprice_stores` 填入实际门店的 `store_name` 和 `area`，再从应用的「录价」录入商品和价格。一次保存同时提交商品及报价。同一商品和门店保留最后一次记录。
+
+旧版数据导入时，以 JAN 和门店为键，并保留每条价格的记录日期。正式库初始为空。
+
+## GitHub Pages
+
+工作流 `.github/workflows/pages.yml` 在 `main` 推送后构建并发布。仓库 Pages Source 使用 GitHub Actions。在仓库 Actions Variables 中设置 `LOWPRICE_SUPABASE_URL` 和 `LOWPRICE_SUPABASE_KEY`，然后重新运行发布工作流。两项均空时发布演示版。
+
+## 模块
+
+- `App.tsx` 管理页面导航、地区和本地收藏。
+- `src/browse.tsx` 负责搜索结果与门店报价详情。
+- `src/record.tsx` 负责管理员登录、商品确认和价格提交。
+- `src/api.ts` 访问 Supabase REST 和 Auth。 `src/model.ts` 处理 JAN 和日元校验。
